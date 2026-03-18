@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "procinfo.h"
 
 struct cpu cpus[NCPU];
 
@@ -687,4 +688,63 @@ procdump(void)
     printf("%d %s %s", p->pid, state, p->name);
     printf("\n");
   }
+}
+
+
+int get_ps_listinfo(uint64 plist, int lim) {
+
+  struct procinfo info;
+  struct proc *p;
+  int count = 0;
+
+  if (plist == 0) {
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state != UNUSED) {
+        count++;
+      }
+      release(&p->lock);
+    }
+    return count;
+  }
+
+  int copied = 0;
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&wait_lock);
+    acquire(&p->lock);
+
+    if (p->state != UNUSED) {
+      if (copied >= lim) {
+        release(&p->lock);
+        release(&wait_lock);
+        return lim + 1;
+      }
+
+      info.pid = p->pid;
+      info.ppid = p->parent ? p->parent->pid : 0;
+      info.state = p->state;
+      safestrcpy(info.name, p->name, sizeof(info.name));
+
+      if (p->parent) {
+        info.ppid = p->parent->pid;
+        safestrcpy(info.pname, p->parent->name, sizeof(info.pname));
+      } else {
+        info.ppid = 0;
+        safestrcpy(info.pname, "-", sizeof(info.pname));
+      }
+
+      release(&p->lock);
+      release(&wait_lock);
+
+      if (copyout(myproc()->pagetable, plist + copied * sizeof(struct procinfo), (char*)&info, sizeof(info)) < 0) {
+        return -1;
+      }
+      copied++;
+    } else {
+      release(&p->lock);
+      release(&wait_lock);
+    }
+  }
+
+  return copied;
 }
