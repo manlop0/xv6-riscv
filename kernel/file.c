@@ -12,6 +12,7 @@
 #include "file.h"
 #include "stat.h"
 #include "proc.h"
+#include "mutex.h"
 
 struct devsw devsw[NDEV];
 struct {
@@ -61,6 +62,12 @@ fileclose(struct file *f)
 {
   struct file ff;
 
+  if (f->type == FD_MUTEX) {
+    if (holdingsleep(&f->m->lock)) {
+      releasesleep(&f->m->lock);
+    }
+  }
+
   acquire(&ftable.lock);
   if(f->ref < 1)
     panic("fileclose");
@@ -79,6 +86,8 @@ fileclose(struct file *f)
     begin_op();
     iput(ff.ip);
     end_op();
+  } else if (ff.type == FD_MUTEX) {
+    mutexclose(&ff);
   }
 }
 
@@ -87,6 +96,8 @@ fileclose(struct file *f)
 int
 filestat(struct file *f, uint64 addr)
 {
+  if(f->type == FD_MUTEX) return -1;
+
   struct proc *p = myproc();
   struct stat st;
   
@@ -106,6 +117,8 @@ filestat(struct file *f, uint64 addr)
 int
 fileread(struct file *f, uint64 addr, int n)
 {
+  if(f->type == FD_MUTEX) return -1;
+
   int r = 0;
 
   if(f->readable == 0)
@@ -134,6 +147,8 @@ fileread(struct file *f, uint64 addr, int n)
 int
 filewrite(struct file *f, uint64 addr, int n)
 {
+  if(f->type == FD_MUTEX) return -1;
+
   int r, ret = 0;
 
   if(f->writable == 0)

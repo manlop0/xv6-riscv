@@ -15,6 +15,7 @@
 #include "sleeplock.h"
 #include "file.h"
 #include "fcntl.h"
+#include "mutex.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -501,5 +502,51 @@ sys_pipe(void)
     fileclose(wf);
     return -1;
   }
+  return 0;
+}
+
+uint64 sys_mutex(void) {
+  struct file *f;
+  int fd;
+
+  if (mutexalloc(&f) < 0)
+    return -1;
+
+  if ((fd = fdalloc(f)) < 0) {
+    fileclose(f);
+    return -1;
+  }
+
+  return fd;
+}
+
+uint64 sys_mutex_lock(void) {
+  struct file *f;
+  int fd;
+
+  if (argfd(0, &fd, &f) < 0) 
+    return -1;
+
+  if (f->type != FD_MUTEX)
+    return -1;
+
+  acquiresleep(&f->m->lock);
+  return 0;
+}
+
+uint64 sys_mutex_unlock(void) {
+  struct file *f;
+  int fd;
+
+  if (argfd(0, &fd, &f) < 0) 
+    return -1;
+
+  if (f->type != FD_MUTEX)
+    return -1;
+
+  if (!holdingsleep(&f->m->lock))
+    return -1;
+    
+  releasesleep(&f->m->lock);
   return 0;
 }
