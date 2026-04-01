@@ -20,6 +20,20 @@ main(void)
     mknod("console", CONSOLE, 0);
     open("console", O_RDWR);
   }
+
+  if (open("null", O_RDWR) < 0) {
+    mknod("null", PSEUDO, 0);
+  }
+  if (open("zero", O_RDWR) < 0) {
+    mknod("zero", PSEUDO, 1);
+  }
+  if (open("urandom", O_RDWR) < 0) {
+    mknod("urandom", PSEUDO, 2);
+  }
+  if (open("nullstat", O_RDWR) < 0) {
+    mknod("nullstat", PSEUDO, 3);
+  }
+
   dup(0);  // stdout
   dup(0);  // stderr
 
