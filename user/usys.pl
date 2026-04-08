@@ -42,3 +42,6 @@ entry("getpid");
 entry("sbrk");
 entry("pause");
 entry("uptime");
+entry("pgtable_dump");
+entry("pgtable_clear_flags");
+entry("pgtable_check_flags");

@@ -107,3 +107,27 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64 sys_pgtable_dump(void) {
+  vmprint(myproc()->pagetable);
+  return 0;
+}
+
+uint64 sys_pgtable_clear_flags(void) {
+  uint64 buf;
+  int len, mask;
+  argaddr(0, &buf); 
+  argint(1, &len); 
+  argint(2, &mask);
+  return vm_clear_flags(myproc()->pagetable, buf, len, mask);
+}
+
+uint64 sys_pgtable_check_flags(void) {
+  uint64 buf;
+  int len, mask;
+  argaddr(0, &buf); 
+  argint(1, &len); 
+  argint(2, &mask);
+
+  return vm_check_flags(myproc()->pagetable, buf, len, mask);
+}

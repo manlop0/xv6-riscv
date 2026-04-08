@@ -24,6 +24,9 @@ int getpid(void);
 char* sys_sbrk(int,int);
 int pause(int);
 int uptime(void);
+int pgtable_dump(void);
+int pgtable_clear_flags(void *buf, int len, int mask);
+int pgtable_check_flags(void *buf, int len, int mask);
 
 // ulib.c
 int stat(const char*, struct stat*);

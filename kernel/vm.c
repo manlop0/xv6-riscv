@@ -484,3 +484,85 @@ ismapped(pagetable_t pagetable, uint64 va)
   }
   return 0;
 }
+
+
+void print_pte_flags(pte_t pte) {
+  char f[8] = "_______";
+  if(pte & PTE_R) f[0] = 'R';
+  if(pte & PTE_W) f[1] = 'W';
+  if(pte & PTE_X) f[2] = 'X';
+  if(pte & PTE_U) f[3] = 'U';
+  if(pte & PTE_G) f[4] = 'G';
+  if(pte & PTE_A) f[5] = 'A';
+  if(pte & PTE_D) f[6] = 'D';
+  printf("%s", f);
+}
+
+void vmprint_walk(pagetable_t pagetable, int level) {
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+    if(pte & PTE_V){
+      if(level == 1) printf(".........");
+      else if (level == 0) printf("...................");
+      
+      uint64 pa = PTE2PA(pte);
+      if (i < 0x10) {
+        printf("0x00%x -> %p ", i, (void *)pa);
+      } else if (i < 0x100) {
+        printf("0x0%x -> %p ", i, (void *)pa);
+      } else {
+        printf("0x%x -> %p ", i, (void *)pa);
+      }
+      print_pte_flags(pte);
+      printf("\n");
+      
+      if((pte & (PTE_R|PTE_W|PTE_X)) == 0){
+        vmprint_walk((pagetable_t)pa, level - 1);
+      }
+    }
+  }
+}
+
+void vmprint(pagetable_t pagetable) {
+  printf("PAGETABLE %p\n", pagetable);
+  vmprint_walk(pagetable, 2);
+}
+
+int vm_clear_flags(pagetable_t pagetable, uint64 start_va, uint64 len, uint64 mask) {
+  if((mask & ~(PTE_A | PTE_D)) != 0) return -1;
+  if(len == 0) return 0;
+
+  uint64 start = PGROUNDDOWN(start_va);
+  uint64 end = PGROUNDDOWN(start_va + len - 1);
+
+  for(uint64 va = start; va <= end; va += PGSIZE) {
+    if(va >= MAXVA) return -1;
+    pte_t *pte = walk(pagetable, va, 0);
+    
+    if(pte == 0 || (*pte & PTE_V) == 0 || (*pte & PTE_U) == 0) return -1;
+    
+    *pte &= ~mask;
+  }
+  return 0;
+}
+
+int vm_check_flags(pagetable_t pagetable, uint64 start_va, uint64 len, uint64 mask) {
+  if((mask & ~(PTE_A | PTE_D)) != 0) return -1;
+  if(len == 0) return 0;
+
+  uint64 start = PGROUNDDOWN(start_va);
+  uint64 end = PGROUNDDOWN(start_va + len - 1);
+  int found = 0;
+
+  for(uint64 va = start; va <= end; va += PGSIZE) {
+    if(va >= MAXVA) return -1;
+    pte_t *pte = walk(pagetable, va, 0);
+    if(pte == 0 || (*pte & PTE_V) == 0 || (*pte & PTE_U) == 0) return -1;
+    
+    if(*pte & mask) {
+      found = 1;
+      break;
+    }
+  }
+  return found;
+}

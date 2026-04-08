@@ -169,6 +169,9 @@ int             copyin(pagetable_t, char *, uint64, uint64);
 int             copyinstr(pagetable_t, char *, uint64, uint64);
 int             ismapped(pagetable_t, uint64);
 uint64          vmfault(pagetable_t, uint64, int);
+void            vmprint(pagetable_t);
+int             vm_clear_flags(pagetable_t, uint64, uint64, uint64);
+int             vm_check_flags(pagetable_t, uint64, uint64, uint64);
 
 // plic.c
 void            plicinit(void);
