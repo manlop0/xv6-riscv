@@ -107,3 +107,12 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64 sys_rtc_time() {
+  uint64 user_ptr;
+  argaddr(0, &user_ptr);
+
+  uint64 rtc_ns = get_rtc_time();
+
+  return copyout(myproc()->pagetable, user_ptr, (char*)&rtc_ns, sizeof(rtc_ns));
+}
