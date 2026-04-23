@@ -171,9 +171,11 @@ ifndef CPUS
 CPUS := 3
 endif
 
-QEMU_RTC = localtime
-# QEMU_RTC = 2026-06-01T12:00:00
-# QEMU_RTC = 2026-01-01T23:59:40
+ifdef DATE
+	QEMU_RTC = $(DATE)
+else
+	QEMU_RTC = localtime
+endif
 
 QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nographic
 QEMUOPTS += -global virtio-mmio.force-legacy=false
