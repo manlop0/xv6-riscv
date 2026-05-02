@@ -107,3 +107,18 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64 sys_dmesg(void) {
+  uint64 dst;
+  int n;
+  argaddr(0, &dst);
+  argint(1, &n);
+  return dmesg_copyout(dst, n);
+}
+
+uint64 sys_logctl(void) {
+  int mask;
+  argint(0, &mask);
+  log_mask = mask;
+  return 0;
+}

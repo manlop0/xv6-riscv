@@ -181,5 +181,11 @@ void            virtio_disk_init(void);
 void            virtio_disk_rw(struct buf *, int);
 void            virtio_disk_intr(void);
 
+// dmesg.c
+void            dmesginit(void);
+void            pr_msg(const char *, ...);
+int             dmesg_copyout(uint64, int);
+extern uint     log_mask;
+
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x)/sizeof((x)[0]))

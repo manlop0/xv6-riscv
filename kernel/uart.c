@@ -156,6 +156,15 @@ uartintr(void)
     int c = uartgetc();
     if(c == -1)
       break;
+
+    if (log_mask & LOG_INTR) {
+      if (c >= 32 && c < 127) {
+        pr_msg("Interrupt: UART (Console), received '%c'", c);
+      } else {
+        pr_msg("Interrupt: UART (Console), received 0x%x", c);
+      }
+    }
+
     consoleintr(c);
   }
 }

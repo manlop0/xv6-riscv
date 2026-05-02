@@ -302,6 +302,10 @@ kfork(void)
   np->state = RUNNABLE;
   release(&np->lock);
 
+  if (log_mask & LOG_PROC) {
+    pr_msg("Proc CREATE: %s (PID %d) (parent: %d)", np->name, pid, p->pid);
+  }
+
   return pid;
 }
 
@@ -327,6 +331,10 @@ void
 kexit(int status)
 {
   struct proc *p = myproc();
+
+  if (log_mask & LOG_PROC) {
+    pr_msg("Proc EXIT: %s (PID %d)", p->name, p->pid);
+  }
 
   if(p == initproc)
     panic("init exiting");

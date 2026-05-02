@@ -13,3 +13,10 @@
 #define MAXPATH      128   // maximum file path name
 #define USERSTACK    1     // user stack pages
 
+#define DMESG_PAGES  2
+#define DMESG_SIZE   (DMESG_PAGES * 4096)
+
+#define LOG_SYSCALL  (1 << 0)
+#define LOG_INTR     (1 << 1)
+#define LOG_PROC     (1 << 2)
+#define LOG_EXEC     (1 << 3)

@@ -135,6 +135,10 @@ kexec(char *path, char **argv)
   p->trapframe->sp = sp; // initial stack pointer
   proc_freepagetable(oldpagetable, oldsz);
 
+  if (log_mask & LOG_EXEC) {
+    pr_msg("Exec: %s in process %d", path, p->pid);
+  }
+
   return argc; // this ends up in a0, the first argument to main(argc, argv)
 
  bad:

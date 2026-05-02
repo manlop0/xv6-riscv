@@ -317,6 +317,11 @@ virtio_disk_intr()
       panic("virtio_disk_intr status");
 
     struct buf *b = disk.info[id].b;
+
+    if (log_mask & LOG_INTR) {
+      pr_msg("Interrupt: Virtio Disk, completed request for block %d", b->blockno);
+    }
+
     b->disk = 0;   // disk is done with buf
     wakeup(b);
 
