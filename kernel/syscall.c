@@ -143,7 +143,7 @@ syscall(void)
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
     if (log_mask & LOG_SYSCALL) {
-      pr_msg("Syscall %d called from %s (PID %d)\n", num, p->name, p->pid);
+      pr_msg("Syscall %d called from %s (PID %d)", num, p->name, p->pid);
     }
     p->trapframe->a0 = syscalls[num]();
   } else {
